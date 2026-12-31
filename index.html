@@ -21,7 +21,7 @@
     .bg.grid{position:absolute;height:560px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse 75% 100% at 50% 0,#000 20%,transparent);mask-image:radial-gradient(ellipse 75% 100% at 50% 0,#000 20%,transparent)}
     .bg.glow{background:radial-gradient(ellipse 70% 45% at 50% -5%,rgba(255,255,255,.14),transparent 70%)}
     .bg.noise{opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-    #snowfall{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;opacity:.78}
+    #snowfall{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none;opacity:1;mix-blend-mode:screen}
     header{position:sticky;top:16px;z-index:10;margin:16px 20px 0;padding:10px 12px 10px 24px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:rgba(10,10,10,.76);border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);animation:drop .7s cubic-bezier(.2,.8,.2,1) both}
     .logo{justify-self:start;font-family:Unbounded,sans-serif;font-weight:900;font-size:20px;letter-spacing:-.02em;color:transparent;background:linear-gradient(100deg,#c4c4c4 40%,#555 50%,#c4c4c4 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;animation:shine 5s linear infinite}
     nav{position:relative;display:flex;gap:2px;padding:7px;border:1px solid var(--line);border-radius:999px;background:#1c1c1c;max-width:100%;overflow-x:auto;scrollbar-width:none}
@@ -34,7 +34,7 @@
     .btn:hover{background:var(--fg);color:#000;transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,255,255,.07)}
     .btn i{font-size:16px}
     main{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;padding:48px 20px;text-align:center}
-    .view{width:100%;max-width:1100px;transition:opacity .34s var(--ease),transform .42s var(--ease)}.view.in{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}.view.is-changing{opacity:0;transform:translate3d(0,22px,0) scale(.985);pointer-events:none}
+     .view{width:100%;max-width:1100px;opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0);transition:opacity .52s var(--ease),transform .62s var(--ease-soft),filter .52s var(--ease);will-change:opacity,transform,filter}.view.is-changing{opacity:0;transform:translate3d(0,26px,0) scale(.982);filter:blur(9px);pointer-events:none}.view.is-entering{animation:viewEnter .78s var(--ease-soft) both}
     h1{font-family:Unbounded,sans-serif;font-weight:900;font-size:clamp(44px,12vw,170px);line-height:1;letter-spacing:-.04em;text-transform:uppercase;background:linear-gradient(180deg,#c4c4c4 30%,#2a2a2a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
     .echo{font-family:Unbounded,sans-serif;font-weight:900;font-size:clamp(44px,12vw,170px);line-height:.55;height:.5em;overflow:hidden;letter-spacing:-.04em;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.2)}
     .soon{display:inline-flex;align-items:center;gap:10px;margin-top:40px;padding:10px 20px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px;font-weight:500}
@@ -116,12 +116,22 @@
     :focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:4px;transition:outline-offset .2s ease}
     @keyframes gridDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(64px,64px,0)}}
     @keyframes glowBreath{from{opacity:.68;transform:scale(1)}to{opacity:1;transform:scale(1.045)}}
+    @keyframes viewEnter{from{opacity:0;transform:translate3d(0,24px,0) scale(.985);filter:blur(9px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
     @keyframes panelIn{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
     @keyframes contentIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
     @keyframes headingIn{from{opacity:0;transform:translateY(16px);letter-spacing:.015em}to{opacity:1;transform:translateY(0);letter-spacing:normal}}
     @keyframes chipIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
     @keyframes footerIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+    /* Keep interface transitions visible even when the OS asks for reduced motion.
+       Only slow ambient decoration; section changes and feedback remain animated. */
+    @media(prefers-reduced-motion:reduce){
+      .bg.grid{animation-duration:90s}
+      .bg.glow{animation-duration:18s}
+      .logo{animation-duration:12s}
+      .soon b{animation-duration:3s}
+      .download::after{animation-duration:6s}
+      html{scroll-behavior:smooth}
+    }
   </style>
 </head>
 <body>
@@ -141,7 +151,7 @@
   </header>
 
   <main>
-    <section class="view in" role="tabpanel" aria-live="polite">
+    <section class="view" role="tabpanel" aria-live="polite">
       <h1 id="title">Vextom</h1><div class="echo" id="echo" aria-hidden="true">Vextom</div>
       <div class="soon"><b></b>Coming soon</div>
 
@@ -180,32 +190,38 @@
 
   <script>
     (() => {
-      // Lightweight, decorative snowfall. It never intercepts clicks or scrolling.
+      // Visible snowfall on all browsers, including devices with reduced-motion enabled.
       const canvas = document.getElementById('snowfall');
-      if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!canvas) return;
+      let ctx;
+      try { ctx = canvas.getContext('2d', { alpha: true }); } catch (_) { return; }
       if (!ctx) return;
 
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let width = 0, height = 0, flakes = [], frame = 0;
       let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const random = (min, max) => Math.random() * (max - min) + min;
 
       function resizeSnow() {
-        width = window.innerWidth;
-        height = window.innerHeight;
+        width = Math.max(1, window.innerWidth);
+        height = Math.max(1, window.innerHeight);
         dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
         canvas.style.width = width + 'px';
         canvas.style.height = height + 'px';
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const count = Math.max(48, Math.min(125, Math.round(width / 11)));
+        const count = reduceMotion
+          ? Math.max(60, Math.min(100, Math.round(width / 12)))
+          : Math.max(95, Math.min(185, Math.round(width / 7)));
         flakes = Array.from({ length: count }, () => ({
           x: random(0, width), y: random(-height, height),
-          r: random(.65, 2.15), speed: random(.35, 1.35),
-          drift: random(.18, .8), phase: random(0, Math.PI * 2),
-          alpha: random(.28, .82), spin: random(-.012, .012),
-          crystal: Math.random() > .83
+          r: random(1.05, 3.15),
+          speed: random(reduceMotion ? .35 : .65, reduceMotion ? .85 : 1.9),
+          drift: random(.18, .9), phase: random(0, Math.PI * 2),
+          alpha: random(.48, .98), spin: random(-.016, .016),
+          crystal: Math.random() > .91,
+          glow: Math.random() > .72
         }));
       }
 
@@ -215,24 +231,28 @@
           flake.phase += flake.spin;
           flake.y += flake.speed;
           flake.x += Math.sin(flake.phase) * flake.drift;
-          if (flake.y > height + 8) {
-            flake.y = random(-30, -5);
+          if (flake.y > height + 12) {
+            flake.y = random(-45, -8);
             flake.x = random(0, width);
           }
-          if (flake.x < -8) flake.x = width + 5;
-          if (flake.x > width + 8) flake.x = -5;
+          if (flake.x < -12) flake.x = width + 8;
+          if (flake.x > width + 12) flake.x = -8;
 
           ctx.globalAlpha = flake.alpha;
-          ctx.fillStyle = '#f4f6f8';
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#ffffff';
+          ctx.shadowColor = '#ffffff';
+          ctx.shadowBlur = flake.glow ? 9 : 2;
           if (flake.crystal) {
             ctx.save();
             ctx.translate(flake.x, flake.y);
             ctx.rotate(flake.phase);
-            ctx.strokeStyle = '#f4f6f8';
-            ctx.lineWidth = .55;
+            ctx.lineWidth = .8;
             ctx.beginPath();
-            ctx.moveTo(-flake.r * 1.8, 0); ctx.lineTo(flake.r * 1.8, 0);
-            ctx.moveTo(0, -flake.r * 1.8); ctx.lineTo(0, flake.r * 1.8);
+            ctx.moveTo(-flake.r * 2.1, 0); ctx.lineTo(flake.r * 2.1, 0);
+            ctx.moveTo(0, -flake.r * 2.1); ctx.lineTo(0, flake.r * 2.1);
+            ctx.moveTo(-flake.r * 1.45, -flake.r * 1.45); ctx.lineTo(flake.r * 1.45, flake.r * 1.45);
+            ctx.moveTo(-flake.r * 1.45, flake.r * 1.45); ctx.lineTo(flake.r * 1.45, -flake.r * 1.45);
             ctx.stroke();
             ctx.restore();
           } else {
@@ -242,6 +262,7 @@
           }
         }
         ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
         frame = requestAnimationFrame(drawSnow);
       }
 
@@ -263,6 +284,7 @@
       const panels = [...document.querySelectorAll('.panel')];
       let transitionTimer;
       let activeKey = null;
+      const EXIT_DURATION = 520;
 
       function movePill(tab) {
         if (!tab || !pill) return;
@@ -284,7 +306,10 @@
           title.textContent = echo.textContent = heading;
           panels.forEach(panel => panel.classList.toggle('on', panel.dataset.panel === key));
           view.classList.toggle('has', panels.some(panel => panel.dataset.panel === key));
-          requestAnimationFrame(() => view.classList.remove('is-changing'));
+          view.classList.remove('is-changing', 'is-entering');
+          // Force a style refresh so the entrance animation reliably restarts on every tab.
+          void view.offsetWidth;
+          requestAnimationFrame(() => view.classList.add('is-entering'));
         };
 
         if (key === activeKey) return;
@@ -296,11 +321,13 @@
           render();
           return;
         }
+        view.classList.remove('is-entering');
         view.classList.add('is-changing');
+        // Finish the exit before swapping panels, then animate the new panel in.
         transitionTimer = setTimeout(() => {
           render();
           transitionTimer = null;
-        }, 260);
+        }, EXIT_DURATION);
       }
 
       tabs.forEach(tab => tab.addEventListener('click', () => {
@@ -315,6 +342,9 @@
       window.addEventListener('hashchange', () => select(location.hash.slice(1)));
       window.addEventListener('pageshow', () => { document.body.classList.add('page-ready'); });
       window.addEventListener('resize', () => movePill(document.querySelector('.tab[aria-selected="true"]')));
+      view.addEventListener('animationend', event => {
+        if (event.animationName === 'viewEnter') view.classList.remove('is-entering');
+      });
 
       view.dataset.hasRendered = 'false';
       select(location.hash.slice(1) || 'macro');
